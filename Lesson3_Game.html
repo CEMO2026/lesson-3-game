@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Writing Mechanics Quest — Grade 5 Game</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#1A237E;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:12px}
+#app{background:#fff;border-radius:22px;width:100%;max-width:740px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+
+/* HEADER */
+.gh{background:linear-gradient(135deg,#6A1B9A,#1A237E);padding:16px 22px;color:#fff;display:flex;align-items:center;justify-content:space-between}
+.gh h1{font-size:1.3rem;font-weight:900}
+.gh p{font-size:.78rem;opacity:.8}
+.score-pill{background:rgba(255,255,255,.18);border-radius:20px;padding:6px 16px;text-align:center}
+.score-pill span{display:block;font-size:1.5rem;font-weight:900}
+.score-pill small{font-size:.68rem;opacity:.8}
+
+/* PROGRESS */
+.prog-bar{height:7px;background:#E8EAF6}
+.prog-fill{height:100%;background:linear-gradient(90deg,#FFD600,#F57C00);transition:width .5s}
+
+/* BODY */
+.gm{padding:22px}
+
+/* SCREENS */
+.screen{display:none}.screen.active{display:block}
+
+/* HOME */
+#home h2{font-size:1.75rem;font-weight:900;color:#1A237E;margin-bottom:6px}
+#home .tag{color:#6A1B9A;font-weight:800;font-size:.95rem;margin-bottom:4px}
+#home p{color:#555;font-size:.92rem;margin-bottom:20px}
+.topic-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
+.topic-card{background:#F3E5F5;border-radius:12px;padding:13px;border-left:5px solid #6A1B9A}
+.topic-card .ic{font-size:1.5rem;margin-bottom:3px}
+.topic-card h4{font-size:.88rem;font-weight:800;color:#1A237E}
+.topic-card p{font-size:.75rem;color:#555;margin-top:2px}
+
+/* ROUND SELECT */
+.round-list{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.round-btn{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:14px;border:2px solid #E8EAF6;background:#fff;cursor:pointer;transition:all .2s;width:100%;text-align:left}
+.round-btn:hover{transform:translateX(5px)}
+.round-btn .ri{font-size:2rem;width:46px;text-align:center;flex-shrink:0}
+.round-btn h4{font-size:.98rem;font-weight:800;color:#1A237E}
+.round-btn p{font-size:.78rem;color:#777}
+.stars{margin-left:auto;font-size:1.05rem}
+
+/* GAME SCREEN */
+.round-tag{display:inline-block;padding:4px 14px;border-radius:20px;font-size:.75rem;font-weight:800;color:#fff;margin-bottom:10px}
+.q-counter{color:#999;font-size:.78rem;margin-bottom:7px}
+.q-card{background:#F8F9FF;border-radius:14px;padding:17px;margin-bottom:14px}
+.q-card .passage{font-style:italic;color:#444;font-size:.88rem;margin-bottom:10px;background:#EDE7F6;padding:9px 13px;border-radius:9px;line-height:1.65;border-left:4px solid #6A1B9A}
+.q-card .qtext{font-size:.97rem;font-weight:700;color:#1A237E}
+
+/* TEXT INPUT */
+.txt-input{width:100%;border:2px solid #E8EAF6;border-radius:11px;padding:11px 15px;font-size:.92rem;font-family:inherit;resize:vertical;min-height:65px;margin-bottom:11px;transition:border-color .2s}
+.txt-input:focus{outline:none;border-color:#6A1B9A}
+
+/* BUTTONS */
+.btn{border:none;border-radius:11px;padding:12px 26px;font-size:.97rem;font-weight:800;cursor:pointer;transition:transform .15s,box-shadow .15s;display:inline-block}
+.btn:active{transform:scale(.97)}
+.btn-main{background:linear-gradient(135deg,#6A1B9A,#1A237E);color:#fff;box-shadow:0 4px 14px rgba(106,27,154,.4)}
+.btn-green{background:linear-gradient(135deg,#2E7D32,#1B5E20);color:#fff}
+.btn-teal{background:linear-gradient(135deg,#00695C,#004D40);color:#fff}
+.btn-orange{background:linear-gradient(135deg,#E65100,#BF360C);color:#fff}
+.btn-sm{padding:8px 17px;font-size:.85rem;border-radius:9px}
+
+/* FEEDBACK */
+.fb{border-radius:11px;padding:11px 15px;font-size:.9rem;margin-bottom:13px;display:none}
+.fb.show{display:block}
+.fb.ok{background:#E8F5E9;color:#1B5E20;border-left:4px solid #43A047}
+.fb.bad{background:#FFEBEE;color:#B71C1C;border-left:4px solid #E53935}
+.fb.partial{background:#FFF3E0;color:#E65100;border-left:4px solid #F57C00}
+
+/* DRAG ZONE */
+.drag-zones{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:13px}
+.dz{flex:1;min-width:145px;background:#F3E5F5;border:2px dashed #9C27B0;border-radius:13px;min-height:95px;padding:9px}
+.dz-lbl{font-size:.75rem;font-weight:800;color:#6A1B9A;text-align:center;margin-bottom:5px}
+.dz.lit{background:#E8F5E9;border-color:#43A047}
+.tag-pool{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:13px}
+.dtag{background:#1A237E;color:#fff;border-radius:18px;padding:6px 14px;font-size:.83rem;font-weight:700;cursor:grab;user-select:none;transition:opacity .2s,transform .2s}
+.dtag:active{cursor:grabbing;transform:scale(1.05)}
+.dtag.dragging{opacity:.45}
+.dtag.placed-ok{background:#2E7D32}
+.dtag.placed-bad{background:#C62828}
+
+/* REORDER */
+.reorder-list{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+.reorder-item{background:#fff;border:2px solid #E8EAF6;border-radius:11px;padding:10px 14px;cursor:grab;font-size:.9rem;color:#333;display:flex;align-items:center;gap:10px;transition:border-color .2s}
+.reorder-item:hover{border-color:#6A1B9A}
+.reorder-item .handle{font-size:1.1rem;opacity:.5}
+.reorder-item.selected{border-color:#6A1B9A;background:#EDE7F6}
+
+/* END */
+.end-circle{width:125px;height:125px;border-radius:50%;background:linear-gradient(135deg,#6A1B9A,#1A237E);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;flex-direction:column;color:#fff}
+.end-circle span{font-size:2.1rem;font-weight:900}
+.end-circle small{font-size:.72rem;opacity:.8}
+.res-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin:14px 0 20px}
+.res-box{background:#F8F9FF;border-radius:11px;padding:11px;text-align:center}
+.res-box .big{font-size:1.5rem;font-weight:900;color:#6A1B9A}
+.res-box small{font-size:.72rem;color:#777}
+.trophy{background:#FFF9C4;border-radius:13px;padding:13px;text-align:center;font-size:.92rem;font-weight:700;color:#E65100;margin-bottom:16px}
+
+/* action row */
+.arow{text-align:right;display:none}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="gh">
+    <div><h1>✍️ Writing Mechanics Quest</h1><p>Grade 5 · Commas, Quotes & Conjunctions</p></div>
+    <div class="score-pill"><span id="score-disp">0</span><small>POINTS</small></div>
+  </div>
+  <div class="prog-bar"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+  <div class="gm">
+
+    <!-- HOME -->
+    <div id="home" class="screen active">
+      <p class="tag">📖 Lesson 3</p>
+      <h2>Writing Mechanics Quest!</h2>
+      <p>Let's put commas, quotes, and conjunctions to work. Think fast — write right! ✏️</p>
+      <div class="topic-grid">
+        <div class="topic-card"><div class="ic">🔤</div><h4>Series Commas</h4><p>Separate items in a list</p></div>
+        <div class="topic-card"><div class="ic">💬</div><h4>Direct Quotes</h4><p>Punctuate what people say</p></div>
+        <div class="topic-card"><div class="ic">🔗</div><h4>FANBOYS</h4><p>Join ideas with conjunctions</p></div>
+        <div class="topic-card"><div class="ic">📍</div><h4>Intro Phrases</h4><p>Comma after the opener</p></div>
+      </div>
+      <button class="btn btn-main" onclick="showRoundSelect()">▶  Let's Play!</button>
+    </div>
+
+    <!-- ROUND SELECT -->
+    <div id="round-select" class="screen">
+      <p style="color:#6A1B9A;font-weight:800;margin-bottom:5px">Choose Your Round</p>
+      <h2 style="font-size:1.45rem;color:#1A237E;font-weight:900;margin-bottom:14px">4 Different Challenges!</h2>
+      <div class="round-list" id="round-list"></div>
+    </div>
+
+    <!-- GAME -->
+    <div id="game-screen" class="screen">
+      <div id="rtag" class="round-tag"></div>
+      <p class="q-counter" id="q-ctr"></p>
+      <div class="q-card">
+        <div id="q-passage" class="passage" style="display:none"></div>
+        <div id="q-text" class="qtext"></div>
+      </div>
+      <div id="ans-area"></div>
+      <div id="fb" class="fb"></div>
+      <div id="arow" class="arow"><button class="btn btn-main btn-sm" onclick="nextQ()">Next →</button></div>
+    </div>
+
+    <!-- END -->
+    <div id="end-screen" class="screen">
+      <div style="text-align:center">
+        <div class="end-circle"><span id="final-score">0</span><small>POINTS</small></div>
+        <h2 id="end-title" style="color:#1A237E;font-size:1.55rem;font-weight:900;margin-bottom:5px"></h2>
+        <p id="end-sub" style="color:#555;margin-bottom:14px"></p>
+        <div class="res-grid">
+          <div class="res-box"><div class="big" id="r-correct">0</div><small>Correct ✅</small></div>
+          <div class="res-box"><div class="big" id="r-total">0</div><small>Total</small></div>
+          <div class="res-box"><div class="big" id="r-pct">0%</div><small>Score</small></div>
+        </div>
+        <div class="trophy" id="trophy"></div>
+        <button class="btn btn-main" onclick="showRoundSelect()">🎮 Play Another Round</button>
+        &nbsp;
+        <button class="btn btn-orange btn-sm" onclick="goHome()">🏠 Home</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────
+const rounds = [
+  {
+    id:"fix",
+    icon:"🔧",
+    title:"Comma Fixer",
+    desc:"Rewrite sentences — add commas where needed!",
+    color:"#6A1B9A",
+    type:"type",
+    questions:[
+      {
+        q:"Rewrite this sentence with the correct commas:\n\"I need pencils erasers rulers and crayons for my project.\"",
+        keywords:["pencils,","erasers,","rulers,","and"],
+        model:"I need pencils, erasers, rulers, and crayons for my project.",
+        hint:"Series of 4 items — add commas between each one!"
+      },
+      {
+        q:"Rewrite this sentence with the correct commas:\n\"Before the bell rang students put away their books packed their bags and lined up quietly.\"",
+        keywords:["rang,","books,","bags,","lined"],
+        model:"Before the bell rang, students put away their books, packed their bags, and lined up quietly.",
+        hint:"Introductory phrase AND a series of three actions!"
+      },
+      {
+        q:"Rewrite this sentence with the correct commas:\n\"She was tired but she finished her homework anyway.\"",
+        keywords:["tired,","but"],
+        model:"She was tired, but she finished her homework anyway.",
+        hint:"Two complete sentences joined by 'but' — add a comma before it!"
+      },
+      {
+        q:"Rewrite this sentence with the correct commas:\n\"After the heavy rain the streets the parks and the playgrounds were all flooded.\"",
+        keywords:["rain,","streets,","parks,","and"],
+        model:"After the heavy rain, the streets, the parks, and the playgrounds were all flooded.",
+        hint:"Introductory phrase comma + series comma!"
+      },
+      {
+        q:"Rewrite this sentence with the correct commas:\n\"My favorite fruits are mangoes bananas papayas and watermelons.\"",
+        keywords:["mangoes,","bananas,","papayas,","and"],
+        model:"My favorite fruits are mangoes, bananas, papayas, and watermelons.",
+        hint:"Four items in a series — comma after each one before 'and'!"
+      }
+    ]
+  },
+  {
+    id:"quote",
+    icon:"💬",
+    title:"Quote Builder",
+    desc:"Fix the quote — add quotation marks, commas & capitals!",
+    color:"#00695C",
+    type:"type",
+    questions:[
+      {
+        q:"Rewrite with correct quote punctuation:\nThe teacher said open your books to page 12",
+        keywords:['"open',"12\"","said,",],
+        model:'The teacher said, "Open your books to page 12."',
+        hint:"Signal phrase first → comma → quote starts with capital letter → period inside closing marks."
+      },
+      {
+        q:"Rewrite with correct quote punctuation:\nwe won the spelling bee shouted Maria",
+        keywords:['"We',"bee,\"","shouted"],
+        model:'"We won the spelling bee!" shouted Maria.',
+        hint:"Quote first → comma or exclamation inside closing marks → signal phrase ends with period."
+      },
+      {
+        q:"Rewrite with correct quote punctuation:\nI am so proud of you said dad because you never gave up",
+        keywords:['"I',"you,\"","said","\"because"],
+        model:'"I am so proud of you," said Dad, "because you never gave up."',
+        hint:"Interrupted quote — comma after first part (inside marks) → comma after signal → lowercase continuation."
+      },
+      {
+        q:"Rewrite with correct quote punctuation:\nMy lola always says eat your breakfast it gives you energy",
+        keywords:['"Eat',"breakfast,","energy\"","says,"],
+        model:'My lola always says, "Eat your breakfast — it gives you energy."',
+        hint:"Signal phrase first → comma → capital letter starts the quote → period inside."
+      },
+      {
+        q:"Rewrite with correct quote punctuation:\nplease be careful on the stairs warned the guard",
+        keywords:['"Please',"stairs,\"","warned"],
+        model:'"Please be careful on the stairs," warned the guard.',
+        hint:"Quote first — comma INSIDE closing marks, then signal phrase ends with a period."
+      }
+    ]
+  },
+  {
+    id:"fanboys",
+    icon:"🔗",
+    title:"FANBOYS Challenge",
+    desc:"Pick the best conjunction — For And Nor But Or Yet So!",
+    color:"#D84315",
+    type:"drag",
+    questions:[
+      {
+        q:"Sort each sentence by dragging it to the correct conjunction type.",
+        tags:[
+          {text:"I studied hard, ___ I passed.", cat:"so"},
+          {text:"Do you want tea ___ coffee?", cat:"or"},
+          {text:"He was late, ___ he missed the bus.", cat:"for"},
+          {text:"She loves math, ___ she finds it hard.", cat:"yet"},
+          {text:"We played inside, ___ it was raining.", cat:"for"},
+        ],
+        cats:["so","or","for","yet"]
+      },
+      {
+        q:"Drag each sentence to the correct conjunction.",
+        tags:[
+          {text:"I was hungry, ___ I ate a big lunch.", cat:"so"},
+          {text:"He can't sing, ___ can he dance.", cat:"nor"},
+          {text:"She likes drawing ___ painting.", cat:"and"},
+          {text:"It was hot outside, ___ we stayed in.", cat:"but"},
+          {text:"Run now ___ you'll miss the bus!", cat:"or"},
+        ],
+        cats:["so","nor","and","but","or"]
+      }
+    ]
+  },
+  {
+    id:"tf",
+    icon:"⚡",
+    title:"True or False Blitz",
+    desc:"Quick-fire True/False on commas, quotes & conjunctions!",
+    color:"#0277BD",
+    type:"tf",
+    questions:[
+      {q:'A comma goes BEFORE a conjunction when joining two complete sentences. Example: "I was tired, so I rested."', answer:true, explain:"TRUE! When FANBOYS joins two full sentences, you need a comma before it."},
+      {q:'Periods and commas always go OUTSIDE the closing quotation mark.', answer:false, explain:"FALSE! Periods and commas always go INSIDE the closing quotation mark — always!"},
+      {q:'The sentence "She bought rice, fish, vegetables, and fruit" has the correct comma usage.', answer:true, explain:"TRUE! Four items in a series — commas between each one, including before 'and'. "},
+      {q:'"But" is used to ADD information to a sentence.', answer:false, explain:"FALSE! 'But' shows CONTRAST. 'And' is used to add information."},
+      {q:'After an introductory phrase, you must add a comma before the main sentence.', answer:true, explain:"TRUE! Example: 'After school, we played outside.' The comma comes right after 'school'."},
+      {q:'"Or" gives the reader a CHOICE between two things.', answer:true, explain:"TRUE! 'Or' is for choosing — e.g., 'Do you want juice or water?'"},
+      {q:'In an interrupted quote, the second part of the quote starts with a capital letter.', answer:false, explain:"FALSE! In an interrupted quote, the second part continues with a LOWERCASE letter — e.g., '\"Run,\" she said, \"before it rains.\"'"},
+      {q:'"So" shows the RESULT of something that happened.', answer:true, explain:"TRUE! 'So' = result/consequence. 'It rained, so we stayed inside.'"},
+    ]
+  }
+];
+
+// ─── STATE ───────────────────────────────────────────────────────
+let state = { score:0, round:null, qi:0, correct:0, total:0, roundScores:{} };
+
+function setScore(n){ state.score = n; document.getElementById('score-disp').textContent = n; }
+function addPts(n){ setScore(state.score+n); }
+function setProg(p){ document.getElementById('prog').style.width = p+'%'; }
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function goHome(){ showScreen('home'); setProg(0); }
+
+function showRoundSelect(){
+  buildRoundList();
+  showScreen('round-select');
+}
+
+function buildRoundList(){
+  const c = document.getElementById('round-list');
+  c.innerHTML='';
+  rounds.forEach(r=>{
+    const pct = state.roundScores[r.id];
+    const stars = pct==null ? '☆☆☆' : pct>=80?'⭐⭐⭐':pct>=50?'⭐⭐':'⭐';
+    const d = document.createElement('div');
+    d.className = 'round-btn';
+    d.style.borderColor = r.color;
+    d.innerHTML = `<div class="ri">${r.icon}</div><div><h4>${r.title}</h4><p>${r.desc}</p></div><div class="stars">${stars}</div>`;
+    d.onclick = ()=>startRound(r.id);
+    c.appendChild(d);
+  });
+}
+
+function startRound(id){
+  state.round = rounds.find(r=>r.id===id);
+  state.qi=0; state.correct=0; state.total=0;
+  showScreen('game-screen');
+  renderQ();
+}
+
+function renderQ(){
+  const r = state.round;
+  const q = r.questions[state.qi];
+
+  document.getElementById('rtag').textContent = r.icon+' '+r.title;
+  document.getElementById('rtag').style.background = r.color;
+  document.getElementById('q-ctr').textContent = `Question ${state.qi+1} of ${r.questions.length}`;
+  setProg((state.qi/r.questions.length)*100);
+
+  const passEl = document.getElementById('q-passage');
+  if(q.passage){ passEl.style.display='block'; passEl.textContent=q.passage; }
+  else { passEl.style.display='none'; }
+
+  document.getElementById('q-text').textContent = q.q;
+  const fb = document.getElementById('fb');
+  fb.className='fb'; fb.textContent='';
+  document.getElementById('arow').style.display='none';
+
+  const area = document.getElementById('ans-area');
+  area.innerHTML='';
+
+  if(r.type==='type') renderType(q,area);
+  else if(r.type==='tf') renderTF(q,area);
+  else if(r.type==='drag') renderDrag(q,area);
+}
+
+// ─── TYPE ────────────────────────────────────────────────────────
+function renderType(q,area){
+  const ta = document.createElement('textarea');
+  ta.className='txt-input';
+  ta.placeholder='Type your answer here...';
+  area.appendChild(ta);
+
+  if(q.hint){
+    const h=document.createElement('p');
+    h.style.cssText='color:#888;font-size:.82rem;margin-bottom:10px';
+    h.innerHTML='💡 <strong>Hint:</strong> '+q.hint;
+    area.appendChild(h);
+  }
+
+  const btn=document.createElement('button');
+  btn.className='btn btn-green btn-sm';
+  btn.textContent='✓ Submit';
+  btn.onclick=()=>{
+    const val=ta.value.trim();
+    if(!val){alert('Type something first!');return;}
+    ta.disabled=true; btn.disabled=true;
+    const lower=val.toLowerCase();
+    const hits=q.keywords.filter(k=>lower.includes(k.toLowerCase())).length;
+    const pct=hits/q.keywords.length;
+    const pts=Math.round(pct*10);
+    addPts(pts);
+    state.total++;
+    if(pct>=0.6) state.correct++;
+
+    const mod=document.createElement('div');
+    mod.style.cssText='background:#E8F5E9;border-radius:9px;padding:10px 13px;margin-top:9px;font-size:.85rem;color:#1B5E20;border-left:4px solid #43A047';
+    mod.innerHTML='<strong>✏️ Model Answer:</strong><br>'+q.model;
+    area.appendChild(mod);
+
+    showFB(pct>=0.6,
+      pct>=0.85?`🌟 Excellent! You got ${hits}/${q.keywords.length} key elements!`:
+      pct>=0.6?`👍 Good try! Check the model answer. You hit ${hits}/${q.keywords.length}.`:
+      `Keep practicing! Only ${hits}/${q.keywords.length} key elements. See the model below.`,
+      pct>=0.85?'ok':pct>=0.6?'partial':'bad'
+    );
+    document.getElementById('arow').style.display='block';
+  };
+  area.appendChild(btn);
+}
+
+// ─── TF ──────────────────────────────────────────────────────────
+function renderTF(q,area){
+  const row=document.createElement('div');
+  row.style.cssText='display:flex;gap:12px;margin-bottom:14px';
+  ['✅  TRUE','❌  FALSE'].forEach((lbl,i)=>{
+    const btn=document.createElement('button');
+    btn.style.cssText='flex:1;padding:15px;font-size:1rem;font-weight:800;border:2px solid #E8EAF6;border-radius:13px;background:#fff;cursor:pointer;transition:all .2s;color:'+(i===0?'#1B5E20':'#B71C1C');
+    btn.textContent=lbl;
+    const isTrue=(i===0);
+    btn.onmouseenter=()=>{ btn.style.background=i===0?'#E8F5E9':'#FFEBEE'; btn.style.borderColor=i===0?'#43A047':'#E53935'; };
+    btn.onmouseleave=()=>{ if(!btn.disabled){btn.style.background='#fff';btn.style.borderColor='#E8EAF6';} };
+    btn.onclick=()=>{
+      row.querySelectorAll('button').forEach(b=>b.disabled=true);
+      const correct=(isTrue===q.answer);
+      btn.style.background=correct?'#E8F5E9':'#FFEBEE';
+      btn.style.borderColor=correct?'#43A047':'#E53935';
+      if(!correct){
+        const other=row.querySelectorAll('button')[q.answer?0:1];
+        other.style.background='#E8F5E9'; other.style.borderColor='#43A047';
+      }
+      if(correct){ addPts(10); state.correct++; }
+      state.total++;
+      showFB(correct, (correct?'🎉 Correct! ':'❌ Not quite. ')+q.explain, correct?'ok':'bad');
+      document.getElementById('arow').style.display='block';
+    };
+    row.appendChild(btn);
+  });
+  area.appendChild(row);
+}
+
+// ─── DRAG ────────────────────────────────────────────────────────
+function renderDrag(q,area){
+  const pool=document.createElement('div');
+  pool.className='tag-pool';
+  const shuffled=[...q.tags].sort(()=>Math.random()-.5);
+  shuffled.forEach(t=>{
+    const el=document.createElement('div');
+    el.className='dtag'; el.textContent=t.text; el.dataset.cat=t.cat;
+    el.draggable=true;
+    el.addEventListener('dragstart',e=>{ e.dataTransfer.setData('text/plain',JSON.stringify(t)); el.classList.add('dragging'); });
+    el.addEventListener('dragend',()=>el.classList.remove('dragging'));
+    // Touch support
+    let touchT=null;
+    el.addEventListener('touchstart',e=>{ touchT=t; el.classList.add('dragging'); },{ passive:true });
+    el.addEventListener('touchend',e=>{
+      el.classList.remove('dragging');
+      const touch=e.changedTouches[0];
+      const target=document.elementFromPoint(touch.clientX,touch.clientY);
+      const zone=target?.closest('.dz');
+      if(zone && touchT){ dropIntoZone(zone,touchT,el); touchT=null; }
+    });
+    pool.appendChild(el);
+  });
+  area.appendChild(pool);
+
+  const zones=document.createElement('div');
+  zones.className='drag-zones';
+  q.cats.forEach(cat=>{
+    const z=document.createElement('div');
+    z.className='dz'; z.dataset.cat=cat;
+    const lbl=document.createElement('div');
+    lbl.className='dz-lbl'; lbl.textContent=cat.toUpperCase();
+    z.appendChild(lbl);
+    z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('lit');});
+    z.addEventListener('dragleave',()=>z.classList.remove('lit'));
+    z.addEventListener('drop',e=>{
+      e.preventDefault(); z.classList.remove('lit');
+      const data=JSON.parse(e.dataTransfer.getData('text/plain'));
+      const srcEl=[...pool.querySelectorAll('.dtag')].find(el=>el.textContent===data.text);
+      dropIntoZone(z,data,srcEl);
+    });
+    zones.appendChild(z);
+  });
+  area.appendChild(zones);
+
+  function dropIntoZone(zone,data,srcEl){
+    const placed=document.createElement('div');
+    placed.className='dtag '+(data.cat===zone.dataset.cat?'placed-ok':'placed-bad');
+    placed.textContent=data.text;
+    zone.appendChild(placed);
+    if(srcEl) srcEl.remove();
+    checkAllPlaced();
+  }
+
+  function checkAllPlaced(){
+    if(pool.children.length===0){
+      setTimeout(()=>{
+        let c=0,t=0;
+        document.querySelectorAll('.placed-ok').forEach(()=>{ c++; t++; });
+        document.querySelectorAll('.placed-bad').forEach(()=>{ t++; });
+        state.correct+=c; state.total+=t;
+        const pts=Math.round((c/Math.max(t,1))*20);
+        addPts(pts);
+        showFB(c===t,
+          c===t?`🎉 Perfect! All ${t} sorted correctly! Green = correct.`:
+          `You got ${c} of ${t} right. Green = correct, Red = wrong.`,
+          c===t?'ok':'partial'
+        );
+        document.getElementById('arow').style.display='block';
+      },300);
+    }
+  }
+}
+
+// ─── HELPERS ─────────────────────────────────────────────────────
+function showFB(ok,msg,cls){
+  const fb=document.getElementById('fb');
+  fb.className='fb show '+(cls||( ok?'ok':'bad'));
+  fb.textContent=msg;
+}
+
+function nextQ(){
+  state.qi++;
+  if(state.qi<state.round.questions.length) renderQ();
+  else endRound();
+}
+
+function endRound(){
+  const pct=state.total>0?Math.round((state.correct/state.total)*100):0;
+  state.roundScores[state.round.id]=pct;
+  document.getElementById('final-score').textContent=state.score;
+  document.getElementById('r-correct').textContent=state.correct;
+  document.getElementById('r-total').textContent=state.total;
+  document.getElementById('r-pct').textContent=pct+'%';
+  let title,sub,trophy;
+  if(pct>=80){ title="Amazing Job! 🌟"; sub="You're a Writing Mechanics Master!"; trophy="🏆 Trophy Unlocked: Grammar Genius! Your commas, quotes, and conjunctions are on point!"; }
+  else if(pct>=60){ title="Good Work! 👍"; sub="You're getting the hang of it!"; trophy="⭐ Nice effort! Review the tricky parts and try again for a perfect score!"; }
+  else { title="Keep Going! 💪"; sub="Every writer needs practice — you've got this!"; trophy="📚 Review the lesson slides and try this round again. You'll do better!"; }
+  document.getElementById('end-title').textContent=title;
+  document.getElementById('end-sub').textContent=sub;
+  document.getElementById('trophy').textContent=trophy;
+  setProg(100);
+  showScreen('end-screen');
+}
+</script>
+</body>
+</html>
